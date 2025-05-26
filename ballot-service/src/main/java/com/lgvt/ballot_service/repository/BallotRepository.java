@@ -1,0 +1,9 @@
+package com.lgvt.ballot_service.repository;
+
+import com.lgvt.ballot_service.entity.Ballot;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface BallotRepository extends JpaRepository<Ballot, Integer> {
+}
