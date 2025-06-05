@@ -35,7 +35,7 @@ This service enables ballot application and ballot generation.
    - The backend will usually be accessible at `http://localhost:8085`
 
 ## 🌐 Live Deployment
-- 🔗 [Live Site — Replace this with your actual deployed domain.](https://lgvt-user-service.onrender.com)
+- 🔗 [Live Site — Replace this with your actual deployed domain.](https://lgvt-ballot-service-latest.onrender.com)
   
 ## 👥 Project Authors
 - **Kinley Norbu Thinley** – Full Stack Developer, Project Manager
