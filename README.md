@@ -1,4 +1,4 @@
-## 📬 ballot-service
+## 📬 Ballot-Service
 
 This service enables ballot application and ballot generation.
 
