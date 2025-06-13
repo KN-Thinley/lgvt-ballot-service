@@ -1,11 +1,14 @@
 package com.lgvt.ballot_service.controller;
 
+import com.lgvt.ballot_service.client.ElectionClient;
+import com.lgvt.ballot_service.client.UserClient;
 import com.lgvt.ballot_service.entity.Ballot;
 import com.lgvt.ballot_service.service.BallotService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -13,14 +16,37 @@ import java.util.Optional;
 public class BallotController {
 
   private final BallotService ballotService;
+  private final ElectionClient electionClient;
+  private final UserClient userClient;
 
-  public BallotController(BallotService ballotService) {
+  public BallotController(BallotService ballotService, ElectionClient electionClient, UserClient userClient) {
+    this.electionClient = electionClient;
+    this.userClient = userClient;
     this.ballotService = ballotService;
   }
 
   @PostMapping("/create")
-  public ResponseEntity<Ballot> createBallot(@RequestBody Ballot ballot) {
+  public ResponseEntity<?> createBallot(@RequestBody Ballot ballot) {
     System.out.println("Creating ballot: " + ballot);
+
+    if (!electionClient.isElectionExists(ballot.getElectionId())) {
+      return ResponseEntity
+          .badRequest()
+          .body(Map.of("error", "Election with ID " + ballot.getElectionId() + " does not exist."));
+    }
+
+    if (!userClient.isVoterExists(ballot.getVoterId())) {
+      return ResponseEntity
+          .badRequest()
+          .body(Map.of("error", "Voter with ID " + ballot.getVoterId() + " does not exist."));
+    }
+
+    if (ballotService.userCreatedBallot(ballot.getVoterId(), ballot.getElectionId())) {
+      return ResponseEntity
+          .badRequest()
+          .body(Map.of("error", "Ballot already created for this voter and election."));
+    }
+
     Ballot created = ballotService.createBallot(ballot);
     return ResponseEntity.ok(created);
   }
@@ -40,7 +66,7 @@ public class BallotController {
   @PutMapping("/update/{id}")
   public ResponseEntity<Ballot> updateBallot(@PathVariable int id, @RequestBody Ballot ballot) {
     try {
-      Ballot updated = ballotService.updateBallot(id, ballot);
+      Ballot updated = ballotService.updateBallot(id, ballot.getStatus());
       return ResponseEntity.ok(updated);
     } catch (RuntimeException e) {
       return ResponseEntity.notFound().build();
@@ -62,4 +88,21 @@ public class BallotController {
     boolean exists = ballotService.checkBallotExists(id);
     return ResponseEntity.ok(exists);
   }
+
+  @GetMapping("/voter/{voterId}/election/{electionId}/exists")
+  public ResponseEntity<Boolean> userCreatedBallot(@PathVariable int voterId, @PathVariable int electionId) {
+    boolean exists = ballotService.userCreatedBallot(voterId, electionId);
+    return ResponseEntity.ok(exists);
+  }
+
+  @GetMapping("/voter/{voterId}/status")
+  public ResponseEntity<Ballot> getBallotStatusByVoterId(@PathVariable int voterId) {
+    Ballot ballot = ballotService.getBallotStatusByVoterId(voterId);
+    if (ballot != null) {
+      return ResponseEntity.ok(ballot);
+    } else {
+      return ResponseEntity.notFound().build();
+    }
+  }
+
 }

@@ -23,7 +23,6 @@ public class BallotResponseDTO {
     this.electionId = ballot.getElectionId();
     this.voterId = ballot.getVoterId();
     this.userId = ballot.getUserId();
-    this.documentUrl = ballot.getDocument_url();
     this.email = ballot.getEmail();
     this.phoneNumber = ballot.getPhoneNumber();
     this.reason = ballot.getReason();

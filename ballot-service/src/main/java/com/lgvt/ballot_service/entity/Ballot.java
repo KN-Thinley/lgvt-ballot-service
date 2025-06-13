@@ -23,9 +23,6 @@ public class Ballot {
   @Column(name = "voter_id", nullable = false)
   private int voterId;
 
-  @Column(name = "document_url")
-  private String document_url;
-
   @Column(name = "user_id")
   private int userId;
 
@@ -49,5 +46,23 @@ public class Ballot {
 
   @Column(name = "embassy")
   private String embassy;
+
+  @Column(name = "name", nullable = false, updatable = false)
+  private String name;
+
+  @Column(name = "cid", nullable = false, updatable = false)
+  private String cid;
+
+  @Column(name = "dzongkhag", nullable = false, updatable = false)
+  private String dzongkhag;
+
+  @Column(name = "gewog", nullable = false, updatable = false)
+  private String gewog;
+
+  @Column(name = "village", nullable = false, updatable = false)
+  private String village;
+
+  @Column(name = "thromde", nullable = true, updatable = false)
+  private String thromde;
 
 }
